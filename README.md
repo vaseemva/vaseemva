@@ -1,16 +1,16 @@
+<p>
 <a href="https://vaseemanwar.netlify.app/">
   <picture>
     <source media="(max-width: 640px)" srcset="assets/hero-mobile.svg">
     <img src="assets/hero.svg" width="100%" alt="Vaseem Anwar, senior Flutter engineer. I build the apps people pay, borrow and invest with.">
   </picture>
 </a>
+</p>
 
 <p align="center">
-  <a href="https://vaseemanwar.netlify.app/"><img src="assets/link-portfolio.svg" width="180" alt="Portfolio"></a>
-  &nbsp;
-  <a href="https://www.linkedin.com/in/vaseem-anwar-37397724a"><img src="assets/link-linkedin.svg" width="180" alt="LinkedIn"></a>
-  &nbsp;
-  <a href="https://github.com/vaseemva/Personalwebsite/blob/main/Vaseem_Anwar_Resume.pdf"><img src="assets/link-resume.svg" width="180" alt="Résumé"></a>
+  <a href="https://vaseemanwar.netlify.app/"><img src="assets/link-portfolio.svg" width="28%" alt="Portfolio"></a>
+  <a href="https://www.linkedin.com/in/vaseem-anwar-37397724a"><img src="assets/link-linkedin.svg" width="28%" alt="LinkedIn"></a>
+  <a href="https://github.com/vaseemva/Personalwebsite/blob/main/Vaseem_Anwar_Resume.pdf"><img src="assets/link-resume.svg" width="28%" alt="Résumé"></a>
 </p>
 
 I lead mobile development on a loan origination system at **Novac Technology Solutions** in Chennai. Before that I spent two years on **ABCD by Aditya Birla Capital**, building stocks, mutual funds, insurance and UPI payments. It's live on [Google Play](https://play.google.com/store/apps/details?id=com.adityabirlacapitaldigital.OneApp) and the [App Store](https://apps.apple.com/in/app/abcd-aditya-birla-capital-app/id6477909524).
