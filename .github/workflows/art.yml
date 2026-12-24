@@ -1,0 +1,29 @@
+name: Redraw profile art
+on:
+  schedule:
+    - cron: "17 20 * * *" # 1:47 am in India
+  workflow_dispatch:
+  push:
+    paths: ["studio/**", ".github/workflows/art.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: art-${{ github.ref }}
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node studio/build.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PROFILE_USER: ${{ github.repository_owner }}
+      - name: Save if anything changed
+        run: |
+          git add assets
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Redraw profile art"
+          git push
