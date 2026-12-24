@@ -8,9 +8,9 @@ const USER = process.env.PROFILE_USER || 'vaseemva';
 async function load() {
   if (process.argv[2]) return JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
   const token = process.env.GITHUB_TOKEN; if (!token) throw new Error('GITHUB_TOKEN is not set');
-  const query = `query($u:String!){user(login:$u){
+  const query = `query($u:String!){user(login:$u){createdAt
     contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{date weekday contributionCount}}}}
-    repositories(first:100,privacy:PUBLIC,isFork:false,ownerAffiliations:OWNER){totalCount nodes{primaryLanguage{name}}}}}`;
+    repositories(first:100,privacy:PUBLIC,isFork:false,ownerAffiliations:OWNER){totalCount nodes{primaryLanguage{name} languages(first:20){nodes{name}}}}}}`;
   const r = await fetch('https://api.github.com/graphql', { method: 'POST', headers: { authorization: `bearer ${token}`, 'content-type': 'application/json', 'user-agent': 'profile-art' }, body: JSON.stringify({ query, variables: { u: USER } }) });
   const j = await r.json(); if (!r.ok || j.errors || !j.data?.user) throw new Error('GitHub API: ' + JSON.stringify(j.errors || j.message || r.status));
   return j.data.user;
@@ -19,12 +19,16 @@ async function load() {
 const user = await load();
 const cal = user.contributionsCollection.contributionCalendar;
 const days = cal.weeks.flatMap((w) => w.contributionDays);
-let run = 0, best = 0; for (const d of days) { run = d.contributionCount ? run + 1 : 0; best = Math.max(best, run); }
-const active = days.filter((d) => d.contributionCount).length;
-const langs = {}; for (const n of user.repositories.nodes) if (n.primaryLanguage) langs[n.primaryLanguage.name] = (langs[n.primaryLanguage.name] || 0) + 1;
+const busiest = Math.max(0, ...days.map((d) => d.contributionCount));
+const years = Math.floor((Date.now() - new Date(user.createdAt)) / 31557600000);
+// Flutter generates C++, CMake and Swift runner files, and GitHub often counts those as the main language. If a repo has Dart, it is a Dart repo.
+const langs = {}; for (const n of user.repositories.nodes) {
+  const l = n.languages.nodes.some((x) => x.name === 'Dart') ? 'Dart' : n.primaryLanguage?.name;
+  if (l) langs[l] = (langs[l] || 0) + 1;
+}
 const top = Object.entries(langs).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 const plural = (n, w) => (n === 1 ? w : w + 's');
-const FACTS = [[cal.totalContributions, plural(cal.totalContributions, 'contribution')], [active, `active ${plural(active, 'day')}`], [best, 'best streak, in days'], [user.repositories.totalCount, `public ${plural(user.repositories.totalCount, 'repo')}`]];
+const FACTS = [[cal.totalContributions, `${plural(cal.totalContributions, 'contribution')} this year`], [busiest, 'on my busiest day'], [user.repositories.totalCount, `public ${plural(user.repositories.totalCount, 'repo')}`], [years, `${plural(years, 'year')} on GitHub`]];
 const max = Math.max(1, ...days.map((d) => d.contributionCount));
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -54,9 +58,9 @@ function city({ w, h, weeks, ox, oy, sx, dx, dy, r, hi, mobile }) {
   // main language of each public repo
   const shown = top.slice(0, 4), rest = top.slice(4).reduce((a, b) => a + b[1], 0); if (rest) shown.push(['Other', rest]);
   const sum = shown.reduce((a, b) => a + b[1], 0) || 1, by = fy + (mobile ? 246 : 104), bw = w - P * 2; let bx = P, lx = P, ly = by + (mobile ? 66 : 54), bar = '';
-  bar += T('Main language of each public repo', { size: mobile ? 27 : 21, x: P + 1, y: by - 12, fill: C.dim });
+  bar += T('What my public repos are built in', { size: mobile ? 27 : 21, x: P + 1, y: by - 12, fill: C.dim });
   shown.forEach(([n, c], i) => { const ww = (bw * c) / sum; bar += `<rect x="${f(bx)}" y="${by}" width="${f(ww + .5)}" height="22" fill="${col[i]}"/>`; bx += ww; const t = `${n} ${c}`, sz = mobile ? 29 : 23, tw = width(t, { font: 'bold', size: sz }) + 56; if (lx + tw > w - P + 30) { lx = P; ly += sz * 1.5; } bar += rr(lx, ly - sz * .62, 16, 16, 4, `fill="${col[i]}"`) + T(t, { font: 'bold', size: sz, x: lx + 24, y: ly, fill: C.paper }); lx += tw; });
-  return svg({ w, h, css, title: `Coin city: ${FACTS.map((x) => x.join(' ')).join(', ')} in the last year. Main languages: ${shown.map((x) => x.join(' ')).join(', ')}.`,
+  return svg({ w, h, css, title: `Coin city: ${FACTS.map((x) => x.join(' ')).join(', ')}. Public repos by language: ${shown.map((x) => x.join(' ')).join(', ')}.`,
     defs: `<linearGradient id="sky" x2="0" y2="1"><stop stop-color="${C.plum}"/><stop offset=".7" stop-color="${C.ink}"/></linearGradient><linearGradient id="g" gradientUnits="userSpaceOnUse" x2="${w}"><stop stop-color="${C.sky}"/><stop offset="1" stop-color="${C.lilac}"/></linearGradient>`,
     body: `<rect width="${w}" height="${h}" fill="url(#sky)"/><g class="br" fill="none" stroke="url(#g)" stroke-width="1.1" opacity=".4"><path d="${braid({ w: w + 320, period: 160, amp: 30, lines: 9, y: 24 })}"/></g>${head}${s}${months}${facts}${bar}` });
 }
