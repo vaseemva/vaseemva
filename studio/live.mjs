@@ -29,6 +29,11 @@ const langs = {}; for (const n of user.repositories.nodes) {
 const top = Object.entries(langs).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 const plural = (n, w) => (n === 1 ? w : w + 's');
 const FACTS = [[cal.totalContributions, `yearly ${plural(cal.totalContributions, 'contribution')}`], [busiest, 'on my busiest day'], [user.repositories.totalCount, `public ${plural(user.repositories.totalCount, 'repo')}`], [years, `${plural(years, 'year')} on GitHub`]];
+// The same numbers as plain data, for vaseemanwar.netlify.app to read.
+fs.writeFileSync(new URL('../assets/activity.json', import.meta.url), JSON.stringify({
+  from: days[0].date, to: days[days.length - 1].date, total: cal.totalContributions, repos: user.repositories.totalCount, since: +user.createdAt.slice(0, 4),
+  languages: Object.fromEntries(top), days: days.filter((d) => d.contributionCount).map((d) => [d.date, d.contributionCount]),
+}) + '\n');
 const max = Math.max(1, ...days.map((d) => d.contributionCount));
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
